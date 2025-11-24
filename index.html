@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nada</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #861414, #000000);
+            color: white;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-in-out;
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .buttons {
+            margin: 20px 0;
+        }
+        button {
+            background: #000002;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin: 0 10px;
+        }
+        button:hover {
+            background: #6b0f0f;
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .content {
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .confession {
+            font-size: 1.3em;
+            font-style: italic;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        #loveGif {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+        }
+        .loading {
+            display: none;
+            margin-top: 20px;
+            font-size: 1.1em;
+            animation: pulse 1s infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>testa ai rs</h1>
+        <p>Clique no botão</p>
+        <div class="buttons">
+            <button onclick="mostrarConfissao()">not clique</button>
+            <button onclick="limparConteudo()">limpar not clique</button>
+        </div>
+        <div class="loading" id="loading">Carregando not clique...</div>
+        <div class="content" id="content">
+            <div class="confession" id="confessionText"></div>
+            <img id="loveGif" alt="GIF de amor">
+        </div>
+    </div>
+
+    <script>
+        // Lista de confissões de amor (elogios românticos)
+        const confissoes = [
+            "Você é a razão do meu sorriso todos os dias. Te amo mais do que palavras podem dizer.",
+            "Em seus olhos, vejo o meu futuro. Você é o amor da minha vida.",
+            "Cada batida do meu coração é por você. Você me completa de uma forma que ninguém mais consegue.",
+            "Você é a luz que ilumina os meus dias mais escuros. Te amo infinitamente.",
+            "Com você, o amor não é apenas uma palavra, é uma aventura diária.",
+            "Você é o meu sonho tornado realidade. Te amo com todo o meu ser.",
+            "Seu amor me faz sentir vivo. Você é tudo para mim.",
+            "Em seus braços, encontro a paz que sempre busquei. Te amo eternamente.",
+            "Você é a melodia que toca no meu coração. Sem você, a vida seria monótona.",
+            "Cada momento ao seu lado é um tesouro. Você é o meu amor verdadeiro."
+        ];
+
+        let confissoesVistas = JSON.parse(localStorage.getItem('confissoesVistas')) || [];
+        let gifsVistos = JSON.parse(localStorage.getItem('gifsVistos')) || [];
+
+        async function mostrarConfissao() {
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('content');
+            const confessionText = document.getElementById('confessionText');
+            const loveGif = document.getElementById('loveGif');
+            loading.style.display = 'block';
+            content.style.display = 'none';
+
+            try {
+                // Seleciona uma confissão aleatória não vista
+                let confissaoDisponivel = confissoes.filter(c => !confissoesVistas.includes(c));
+                if (confissaoDisponivel.length === 0) {
+                    confissoesVistas = []; // Reseta se todas foram vistas
+                    confissaoDisponivel = confissoes;
+                }
+                const confissaoAleatoria = confissaoDisponivel[Math.floor(Math.random() * confissaoDisponivel.length)];
+                confissoesVistas.push(confissaoAleatoria);
+                localStorage.setItem('confissoesVistas', JSON.stringify(confissoesVistas));
+
+                confessionText.textContent = confissaoAleatoria;
+
+                // Busca um GIF de amor aleatório não visto (usando Tenor API com query "amor" e locale português para priorizar GIFs sem frases ou em PT)
+                let gifData;
+                let tentativas = 0;
+                do {
+                    const response = await fetch('https://api.tenor.com/v1/random?q=amor&key=LIVDSRZULELA&limit=1&locale=pt_BR');
+                    gifData = await response.json();
+                    tentativas++;
+                } while (gifsVistos.includes(gifData.results[0].id) && tentativas < 10); // Evita repetições
+
+                if (!gifsVistos.includes(gifData.results[0].id)) {
+                    gifsVistos.push(gifData.results[0].id);
+                    localStorage.setItem('gifsVistos', JSON.stringify(gifsVistos));
+                }
+
+                loveGif.src = gifData.results[0].media[0].gif.url;
+
+                content.style.display = 'block';
+            } catch (erro) {
+                alert('Erro ao carregar confissão: ' + erro.message + '. Verifique sua conexão com a internet.');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function limparConteudo() {
+            const content = document.getElementById('content');
+            const confessionText = document.getElementById('confessionText');
+            const loveGif = document.getElementById('loveGif');
+            content.style.display = 'none';
+            confessionText.textContent = '';
+            loveGif.src = '';
+        }
+    </script>
+</body>
+</html>
